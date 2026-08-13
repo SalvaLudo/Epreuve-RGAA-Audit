@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sans titre</title>
+<style>
+  :root{
+    --terracotta:#b5623c;
+    --terracotta-dark:#8f4a2c;
+    --charcoal:#2b2622;
+    --cream:#f7f2ec;
+    --line:#e4ddd3;
+    --grey-txt:#a89f93;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; font-family:'Segoe UI', Arial, Helvetica, sans-serif; font-size:12px; color:var(--charcoal); background:#fff; }
+  a { color:inherit; text-decoration:none; }
+  img { max-width:100%; display:block; }
+  ul { margin:0; padding:0; }
+  *:focus { outline:none; }
+
+  .icon { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ---- barre util ---- */
+  .topbar { background:var(--charcoal); color:#cfc7bc; font-size:10.5px; padding:6px 24px; display:flex; justify-content:space-between; }
+  .topbar a { margin-left:16px; }
+
+  /* ---- entete ---- */
+  header.site-header { display:flex; align-items:center; justify-content:space-between; padding:16px 32px; border-bottom:1px solid var(--line); position:relative; }
+  .logo-svg { height:46px; }
+
+  .recherche-zone { display:flex; align-items:center; border:1px solid var(--line); border-radius:2px; padding:2px; flex:1; max-width:360px; margin:0 30px; }
+  .recherche-zone input { border:none; flex:1; padding:8px 10px; font-size:12px; }
+  .recherche-zone .btn-loupe { background:none; border:none; cursor:pointer; color:var(--charcoal); padding:6px; }
+
+  .actions-header { display:flex; align-items:center; gap:20px; }
+  .actions-header a { position:relative; color:var(--charcoal); }
+  .badge-panier { position:absolute; top:-7px; right:-9px; background:var(--terracotta); color:#fff; font-size:9px; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+
+  /* ---- navigation megamenu ---- */
+  #menu { display:flex; gap:0; padding:0 32px; border-bottom:1px solid var(--line); }
+  #menu .item { position:relative; padding:13px 18px; font-weight:600; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+  #menu .sousmenu { display:none; position:absolute; top:100%; left:0; background:#fff; border:1px solid var(--line); min-width:210px; box-shadow:0 8px 18px rgba(0,0,0,.08); z-index:20; padding:8px 0; }
+  #menu .item:hover .sousmenu { display:block; }
+  #menu .sousmenu span { display:block; padding:9px 18px; font-weight:400; text-transform:none; letter-spacing:0; font-size:12px; }
+  #menu .sousmenu span:hover { background:var(--cream); }
+
+  /* ---- hero ---- */
+  .hero { position:relative; }
+  .hero img { width:100%; height:420px; object-fit:cover; }
+  .hero .texte-hero { position:absolute; left:60px; top:50%; transform:translateY(-50%); color:#fff; }
+  .btn-cta { display:inline-block; background:var(--terracotta); color:#fff; padding:12px 26px; margin-top:14px; font-size:12px; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; }
+
+  /* ---- categories ---- */
+  .categories { display:flex; gap:18px; padding:40px 32px; }
+  .cat-tile { flex:1; position:relative; }
+  .cat-tile img { height:230px; width:100%; object-fit:cover; }
+  .cat-tile .label { position:absolute; bottom:16px; left:16px; background:rgba(255,255,255,.92); padding:8px 14px; font-weight:600; font-size:12.5px; }
+
+  /* ---- section titres ---- */
+  .section-titre { text-align:center; padding:10px 24px 4px; }
+  .section-titre h4 { font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--terracotta); margin:0 0 6px; }
+  .section-titre h1, .section-titre h2 { font-size:26px; margin:0; font-weight:400; }
+
+  /* ---- barre filtre ---- */
+  .filtre-barre { display:flex; align-items:center; gap:22px; padding:22px 32px 6px; flex-wrap:wrap; }
+  .filtre-barre .filtre-groupe { display:flex; align-items:center; gap:8px; font-size:12px; }
+
+  /* ---- grille produits ---- */
+  .grille-produits { display:flex; flex-wrap:wrap; gap:22px; padding:14px 32px 10px; }
+  .carte-produit { width:calc(33.333% - 15px); border:1px solid var(--line); position:relative; }
+  .carte-produit .vignette { position:relative; overflow:hidden; }
+  .carte-produit img { width:100%; height:230px; object-fit:cover; }
+  .badge-etat { position:absolute; top:10px; left:10px; font-size:10px; font-weight:700; padding:4px 8px; color:#fff; text-transform:uppercase; }
+  .badge-promo { background:#c23b3b; }
+  .badge-nouveau { background:var(--charcoal); }
+  .badge-rupture { background:#c23b3b; }
+  .btn-wishlist { position:absolute; top:8px; right:8px; background:#fff; border-radius:50%; width:30px; height:30px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.15); cursor:pointer; }
+  .btn-apercu { position:absolute; left:0; right:0; bottom:0; background:rgba(43,38,34,.86); color:#fff; text-align:center; padding:9px; font-size:11px; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; display:none; }
+  .carte-produit:hover .btn-apercu { display:block; }
+  .infos-produit { padding:14px 14px 16px; }
+  .etoiles { color:#d9a441; font-size:13px; letter-spacing:1px; margin-bottom:6px; }
+  .nom-produit { font-size:13px; margin:0 0 6px; font-weight:600; }
+  .prix .ancien { color:var(--grey-txt); text-decoration:line-through; margin-right:8px; }
+  .prix .actuel { color:#c23b3b; font-weight:700; }
+  .swatches { display:flex; gap:6px; margin:10px 0; }
+  .swatch { width:18px; height:18px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+  .swatch.actif { border-color:var(--charcoal); }
+  .btn-panier { width:100%; background:var(--charcoal); color:#fff; border:none; padding:10px; font-size:11.5px; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; margin-top:8px; }
+
+  /* ---- guide des tailles ---- */
+  .bloc-guide { padding:30px 32px; max-width:640px; }
+  table.guide-tailles { border-collapse:collapse; width:100%; margin-top:14px; }
+  table.guide-tailles td { border:1px solid var(--line); padding:9px 12px; font-size:12px; }
+
+  /* ---- video ---- */
+  .bloc-video { background:var(--cream); padding:46px 32px; text-align:center; }
+  .bloc-video video { max-width:640px; width:100%; margin-top:16px; }
+
+  /* ---- avis ---- */
+  .avis-liste { display:flex; gap:20px; padding:14px 32px 40px; }
+  .avis-carte { flex:1; border:1px solid var(--line); padding:20px; }
+  .avis-carte .etoiles { display:block; }
+
+  /* ---- newsletter ---- */
+  form.newsletter { background:var(--charcoal); color:#fff; padding:40px 32px; display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+  form.newsletter input[type="email"] { padding:11px 14px; border:none; width:280px; }
+  .obligatoire { color:#e08a5f; }
+
+  /* ---- footer ---- */
+  footer#menu2 { background:#fff; border-top:1px solid var(--line); padding:40px 32px 20px; }
+  .footer-cols { display:flex; gap:40px; margin-bottom:30px; }
+  .footer-cols .col { flex:1; }
+  .footer-cols h5 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 14px; }
+  .footer-cols a { display:block; color:var(--grey-txt); font-size:12px; margin-bottom:9px; }
+  .reseaux { display:flex; gap:10px; margin-top:6px; }
+  .reseaux a { width:32px; height:32px; border-radius:50%; background:var(--charcoal); color:#fff; display:flex; align-items:center; justify-content:center; }
+  .bas-footer { border-top:1px solid var(--line); padding-top:16px; color:var(--grey-txt); font-size:10.5px; display:flex; justify-content:space-between; }
+
+  /* ---- modale apercu rapide ---- */
+  #modale-apercu { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:100; }
+  #modale-apercu .contenu-modale { background:#fff; width:640px; max-width:92%; padding:26px; position:relative; display:flex; gap:20px; }
+  #modale-apercu img { width:220px; height:220px; object-fit:cover; }
+  #modale-apercu .fermer-modale { position:absolute; top:10px; right:14px; cursor:pointer; font-size:18px; }
+  .stepper { display:flex; align-items:center; gap:0; margin:12px 0; width:fit-content; border:1px solid var(--line); }
+  .stepper span { width:30px; height:30px; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+  .stepper .valeur { border-left:1px solid var(--line); border-right:1px solid var(--line); }
+
+  /* ---- toast ajout panier ---- */
+  #toast { position:fixed; bottom:26px; right:26px; background:var(--charcoal); color:#fff; padding:14px 20px; font-size:12px; display:none; z-index:100; }
+
+  /* ---- cookies ---- */
+  #cookies-bandeau { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--terracotta); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; z-index:50; }
+  #cookies-bandeau .fermer { cursor:pointer; font-weight:bold; padding:6px 10px; }
+</style>
+</head>
+<body>
+
+<!-- Sprite d'icônes SVG -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-8-4.6-8-11a4.8 4.8 0 0 1 8-3.6A4.8 4.8 0 0 1 20 10c0 6.4-8 11-8 11z"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L21 7H6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="7,5 20,12 7,19"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+</svg>
+
+<div class="topbar">
+  <span>Livraison offerte dès 49€ d'achat — retour gratuit sous 30 jours</span>
+  <div>
+    <a href="#">Suivre ma commande</a>
+    <a href="#">Aide &amp; contact</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <a href="#">
+    <svg class="logo-svg" viewBox="0 0 260 60" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="26" cy="30" r="18" fill="#b5623c"/>
+      <path d="M26 42c9-4 11-14 8-24-9 2-14 10-8 24z" fill="#f7f2ec"/>
+      <text x="56" y="30" font-family="Georgia, 'Times New Roman', serif" font-size="21" fill="#2b2622" letter-spacing="1">ATELIER LUMEN</text>
+      <text x="56" y="46" font-family="Arial" font-size="9.5" fill="#a89f93" letter-spacing="2">MAISON &amp; ART DE VIVRE</text>
+    </svg>
+  </a>
+
+  <div class="recherche-zone">
+    <input type="text" placeholder="Rechercher un produit...">
+    <button class="btn-loupe" onclick="return false;"><svg class="icon"><use href="#i-search"></use></svg></button>
+  </div>
+
+  <div class="actions-header">
+    <a href="#"><svg class="icon"><use href="#i-user"></use></svg></a>
+    <a href="#"><svg class="icon"><use href="#i-heart"></use></svg></a>
+    <a href="#"><svg class="icon"><use href="#i-cart"></use></svg><span class="badge-panier">3</span></a>
+  </div>
+</header>
+
+<div id="menu">
+  <div class="item">Accueil</div>
+  <div class="item">Bougies &amp; Senteurs
+    <div class="sousmenu">
+      <span>Bougies parfumées</span>
+      <span>Diffuseurs</span>
+      <span>Coffrets découverte</span>
+    </div>
+  </div>
+  <div class="item">Céramique
+    <div class="sousmenu">
+      <span>Vases</span>
+      <span>Vaisselle</span>
+      <span>Mugs &amp; tasses</span>
+    </div>
+  </div>
+  <div class="item">Textile
+    <div class="sousmenu">
+      <span>Plaids</span>
+      <span>Coussins</span>
+      <span>Linge de bain</span>
+    </div>
+  </div>
+  <div class="item">Idées cadeaux</div>
+  <div class="item" style="color:#c23b3b;">Promotions</div>
+</div>
+
+<div class="hero">
+  <img src="https://picsum.photos/seed/lumen-hero/1400/420" alt="banniere">
+  <div class="texte-hero">
+    <div style="font-size:12px; letter-spacing:.2em; text-transform:uppercase;">Nouvelle collection</div>
+    <div style="font-size:34px; font-family:Georgia, serif; margin-top:6px;">L'automne s'installe<br>à la maison</div>
+    <span class="btn-cta" onclick="return false;">Découvrir la collection</span>
+  </div>
+</div>
+
+<div class="categories">
+  <div class="cat-tile"><img src="https://picsum.photos/seed/lumen-cat1/360/280" alt="cliquez ici"><span class="label">Bougies &amp; Senteurs</span></div>
+  <div class="cat-tile"><img src="https://picsum.photos/seed/lumen-cat2/360/280" alt="cliquez ici"><span class="label">Céramique</span></div>
+  <div class="cat-tile"><img src="https://picsum.photos/seed/lumen-cat3/360/280" alt="cliquez ici"><span class="label">Textile</span></div>
+  <div class="cat-tile"><img src="https://picsum.photos/seed/lumen-cat4/360/280" alt="cliquez ici"><span class="label">Idées cadeaux</span></div>
+</div>
+
+<main>
+  <div class="section-titre">
+    <h4>Sélection</h4>
+    <h1>Nos meilleures ventes</h1>
+  </div>
+
+  <div class="filtre-barre">
+    <span style="font-size:12px; font-weight:600;">Filtrer par catégorie :</span>
+    <div class="filtre-groupe"><input type="checkbox"> Bougies</div>
+    <div class="filtre-groupe"><input type="checkbox"> Céramique</div>
+    <div class="filtre-groupe"><input type="checkbox"> Textile</div>
+    <div class="filtre-groupe"><input type="checkbox"> Promotions</div>
+  </div>
+
+  <div class="grille-produits">
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="badge-etat badge-promo">Promo</span>
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p1/400/400" alt="produit1.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Bougie parfumée Cèdre &amp; Vétiver','https://picsum.photos/seed/lumen-p1/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★★☆</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="ancien">29€</span><span class="actuel">24€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#8f4a2c;" onclick="return false;"></span>
+          <span class="swatch" style="background:#d9a441;" onclick="return false;"></span>
+          <span class="swatch" style="background:#556b53;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()">Ajouter au panier</button>
+      </div>
+    </div>
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="badge-etat badge-nouveau">Nouveau</span>
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p2/400/400" alt="produit2.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Vase en céramique artisanale','https://picsum.photos/seed/lumen-p2/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★★★</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="actuel">39€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#e8e1d6;" onclick="return false;"></span>
+          <span class="swatch" style="background:#2b2622;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()">Ajouter au panier</button>
+      </div>
+    </div>
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p3/400/400" alt="produit3.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Plaid en laine mérinos','https://picsum.photos/seed/lumen-p3/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★★☆</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="actuel">79€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#556b53;" onclick="return false;"></span>
+          <span class="swatch" style="background:#b5623c;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()">Ajouter au panier</button>
+      </div>
+    </div>
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="badge-etat badge-rupture">Rupture de stock</span>
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p4/400/400" alt="produit4.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Diffuseur d&#39;huiles essentielles','https://picsum.photos/seed/lumen-p4/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★★☆</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="actuel">45€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#e8e1d6;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()" disabled>Ajouter au panier</button>
+      </div>
+    </div>
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p5/400/400" alt="produit5.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Coussin brodé main','https://picsum.photos/seed/lumen-p5/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★☆☆</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="actuel">32€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#d9a441;" onclick="return false;"></span>
+          <span class="swatch" style="background:#8f4a2c;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()">Ajouter au panier</button>
+      </div>
+    </div>
+
+    <div class="carte-produit">
+      <div class="vignette">
+        <span class="badge-etat badge-promo">Promo</span>
+        <span class="btn-wishlist" onclick="return false;"><svg class="icon" style="width:15px;height:15px;"><use href="#i-heart"></use></svg></span>
+        <img src="https://picsum.photos/seed/lumen-p6/400/400" alt="produit6.jpg">
+        <span class="btn-apercu" onclick="ouvrirApercu('Coffret thé &amp; tisanes','https://picsum.photos/seed/lumen-p6/400/400')">Aperçu rapide</span>
+      </div>
+      <div class="infos-produit">
+        <div class="etoiles">★★★★★</div>
+        <p class="nom-produit"><a href="#">Voir le produit</a></p>
+        <div class="prix"><span class="ancien">35€</span><span class="actuel">28€</span></div>
+        <div class="swatches">
+          <span class="swatch actif" style="background:#556b53;" onclick="return false;"></span>
+        </div>
+        <button class="btn-panier" onclick="afficherToast()">Ajouter au panier</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bloc-guide">
+    <h2 style="font-size:18px; font-weight:600;">Guide des tailles — textile</h2>
+    <p style="font-size:12px; max-width:520px;">Retrouvez l'ensemble de nos plaids et coussins dans notre rubrique <a href="#" style="color:#2255cc;">Textile</a>, ainsi que nos conseils d'entretien associés.</p>
+    <table class="guide-tailles">
+      <tr><td>Plaid standard</td><td>130 x 170 cm</td></tr>
+      <tr><td>Plaid XL</td><td>150 x 200 cm</td></tr>
+      <tr><td>Coussin carré</td><td>45 x 45 cm</td></tr>
+      <tr><td>Coussin rectangle</td><td>30 x 50 cm</td></tr>
+    </table>
+  </div>
+
+  <div class="bloc-video">
+    <h4 style="font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--terracotta);">Savoir-faire</h4>
+    <h2 style="font-size:24px; font-weight:400; margin:6px 0 4px;">Dans l'atelier de nos artisans</h2>
+    <video controls autoplay muted width="640">
+      <source src="atelier.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="section-titre">
+    <h4>Ils en parlent</h4>
+    <h2>Avis de notre communauté</h2>
+  </div>
+  <div class="avis-liste">
+    <div class="avis-carte">
+      <span class="etoiles">★★★★★</span>
+      <p>« Des produits magnifiques et une livraison très rapide. Je recommande vivement cette boutique. »</p>
+      <strong>— Camille R.</strong>
+    </div>
+    <div class="avis-carte">
+      <span class="etoiles">★★★★☆</span>
+      <p>« Très belle qualité de finition sur la céramique, exactement comme sur les photos. »</p>
+      <strong>— Julien M.</strong>
+    </div>
+    <div class="avis-carte">
+      <span class="etoiles">★★★★★</span>
+      <p>« Le service client a été très réactif suite à ma question sur une commande. »</p>
+      <strong>— Sophie D.</strong>
+    </div>
+  </div>
+</main>
+
+<form class="newsletter">
+  <div style="text-align:center; width:100%; margin-bottom:6px;">
+    <div style="font-size:16px; font-family:Georgia, serif;">Restez informé·e de nos nouveautés</div>
+    <div style="font-size:11px; color:#cfc7bc; margin-top:4px;">Les champs marqués <span class="obligatoire">*</span> sont obligatoires</div>
+  </div>
+  <input type="email" placeholder="Votre adresse email">
+  <span class="btn-cta" onclick="return false;">Je m'inscris</span>
+</form>
+
+<footer id="menu2">
+  <div class="footer-cols">
+    <div class="col">
+      <h5>Service client</h5>
+      <a href="#">Suivre ma commande</a>
+      <a href="#">Livraison &amp; retours</a>
+      <a href="catalogue-produits-2026.pdf">Catalogue produits</a>
+      <a href="#">Foire aux questions</a>
+    </div>
+    <div class="col">
+      <h5>À propos</h5>
+      <a href="#">Notre histoire</a>
+      <a href="#">Nos artisans</a>
+      <a href="#">Engagement durable</a>
+      <a href="#">Recrutement</a>
+    </div>
+    <div class="col">
+      <h5>Ma boutique</h5>
+      <a href="#">Mon compte</a>
+      <a href="#">Mes commandes</a>
+      <a href="#">Liste de souhaits</a>
+      <a href="#" target="_blank">Carte cadeau</a>
+    </div>
+    <div class="col">
+      <h5>Suivez-nous</h5>
+      <div class="reseaux">
+        <a href="#"><svg class="icon" style="width:15px;height:15px; color:#fff;"><use href="#i-cam"></use></svg></a>
+        <a href="#"><svg class="icon" style="width:15px;height:15px; color:#fff;"><use href="#i-pin"></use></svg></a>
+        <a href="#"><svg class="icon" style="width:15px;height:15px; color:#fff;"><use href="#i-mail"></use></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="bas-footer">
+    <span>© 2026 Atelier Lumen — Tous droits réservés</span>
+    <span><a href="#">Mentions légales</a> · <a href="#">CGV</a> · <a href="#">Confidentialité</a></span>
+  </div>
+</footer>
+
+<div id="modale-apercu">
+  <div class="contenu-modale">
+    <span class="fermer-modale" onclick="document.getElementById('modale-apercu').style.display='none'">✕</span>
+    <img id="apercu-image" src="" alt="produit">
+    <div>
+      <h3 id="apercu-titre" style="margin-top:0;"></h3>
+      <div class="etoiles">★★★★☆</div>
+      <p style="font-size:12px; color:var(--grey-txt);">Pièce artisanale fabriquée en petite série. Livraison sous 3 à 5 jours ouvrés.</p>
+      <div class="stepper">
+        <span onclick="changerQte(-1)">−</span>
+        <span class="valeur" id="valeur-qte">1</span>
+        <span onclick="changerQte(1)">+</span>
+      </div>
+      <button class="btn-panier" onclick="afficherToast()" style="width:auto; padding:10px 22px;">Ajouter au panier</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">Article ajouté au panier</div>
+
+<div id="cookies-bandeau">
+  <p style="margin:0;">Ce site utilise des cookies pour améliorer votre expérience d'achat et mesurer l'audience.</p>
+  <span class="fermer" onclick="document.getElementById('cookies-bandeau').style.display='none'">Fermer</span>
+</div>
+
+<script>
+  var qte = 1;
+  function changerQte(delta) {
+    qte = Math.max(1, qte + delta);
+    document.getElementById('valeur-qte').textContent = qte;
+  }
+  function ouvrirApercu(nom, img) {
+    document.getElementById('apercu-titre').textContent = nom;
+    document.getElementById('apercu-image').src = img;
+    document.getElementById('modale-apercu').style.display = 'flex';
+  }
+  function afficherToast() {
+    var t = document.getElementById('toast');
+    t.style.display = 'block';
+    setTimeout(function () { t.style.display = 'none'; }, 2000);
+  }
+</script>
+
+</body>
+</html>
